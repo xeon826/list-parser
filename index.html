@@ -2,36 +2,459 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>List Parser</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Stuck Candidates — Weekly Report</title>
     <style>
-      body {
-        font-family: system-ui, sans-serif;
-        max-width: 720px;
-        margin: 2rem auto;
-        padding: 0 1rem;
+      :root {
+        color-scheme: light;
+        --paper: #f7f6f3;
+        --card: #ffffff;
+        --wash: #fafaf9;
+        --ink: #292524;
+        --ink-muted: #57534e;
+        --ink-faint: #79716b;
+        --line: #e7e5e4;
+        --line-soft: #f0eeeb;
+        --accent: #0f766e;
+        --accent-strong: #115e59;
+        --accent-wash: #f0fdfa;
+        --amber-bg: #fffbeb;
+        --amber-border: #fde68a;
+        --amber-strong: #d97706;
+        --amber-ink: #92400e;
+        --amber-hint: #a16207;
+        --green-bg: #f0fdf4;
+        --green-border: #bbf7d0;
+        --green-ink: #166534;
+        --danger: #b91c1c;
+        --danger-bg: #fef2f2;
+        --danger-border: #fecaca;
+        --shadow: 0 1px 2px rgba(41, 37, 36, 0.05), 0 2px 8px rgba(41, 37, 36, 0.06);
       }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        background: var(--paper);
+        color: var(--ink);
+        max-width: 720px;
+        margin: 2.5rem auto 4rem;
+        padding: 0 1.25rem;
+        line-height: 1.5;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      /* ---- Page header ---- */
+
+      .page-header {
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 1.25rem;
+        margin-bottom: 1.5rem;
+      }
+      .page-header h1 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 2rem;
+        line-height: 1.15;
+        letter-spacing: -0.01em;
+        margin: 0 0 0.5rem;
+      }
+      .page-subtitle {
+        margin: 0;
+        color: var(--ink-muted);
+        font-size: 0.95rem;
+      }
+
+      /* ---- Drop zone ---- */
+
       #drop-zone {
-        border: 2px dashed #888;
-        border-radius: 8px;
-        padding: 3rem;
+        border: 2px dashed #d6d3d1;
+        border-radius: 12px;
+        background: var(--card);
+        padding: 1.75rem 1.5rem;
         text-align: center;
-        color: #555;
-        margin: 1.5rem 0;
+        color: var(--ink-muted);
+        margin-bottom: 1.25rem;
+        transition:
+          border-color 0.15s ease,
+          background-color 0.15s ease,
+          box-shadow 0.15s ease;
+      }
+      #drop-zone:hover {
+        border-color: #a8a29e;
       }
       #drop-zone.active {
-        border-color: #2b6cb0;
-        background: #ebf4ff;
-        color: #2b6cb0;
+        border-color: var(--accent);
+        background: var(--accent-wash);
+        color: var(--accent-strong);
+        box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.1);
       }
+      .drop-title {
+        margin: 0 0 0.9rem;
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: var(--ink);
+        pointer-events: none;
+      }
+      #drop-zone.active .drop-title {
+        color: var(--accent-strong);
+      }
+      .drop-hint {
+        margin: 0.9rem 0 0;
+        font-size: 0.85rem;
+        color: var(--ink-faint);
+        pointer-events: none;
+      }
+      #file-input {
+        color: var(--ink-muted);
+        font-size: 0.9rem;
+      }
+      #file-input::file-selector-button {
+        font: inherit;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #ffffff;
+        background: var(--accent);
+        border: 1px solid var(--accent-strong);
+        border-radius: 8px;
+        padding: 0.5rem 1rem;
+        margin-right: 0.75rem;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+      }
+      #file-input::file-selector-button:hover {
+        background: var(--accent-strong);
+      }
+
+      /* ---- Threshold control ---- */
+
+      #controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.6rem;
+        margin-bottom: 1.25rem;
+      }
+      #controls label {
+        color: var(--ink-muted);
+        font-size: 0.9rem;
+      }
+      #threshold {
+        width: 6.5rem;
+        padding: 0.45rem 0.65rem;
+        font: inherit;
+        font-size: 0.9rem;
+        color: var(--ink);
+        background: var(--card);
+        border: 1px solid #d6d3d1;
+        border-radius: 8px;
+        transition:
+          border-color 0.15s ease,
+          box-shadow 0.15s ease;
+      }
+      #threshold:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+      }
+
+      /* ---- File info strip ---- */
+
+      #file-info:not(:empty) {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 0.7rem 1rem;
+        margin-bottom: 1.25rem;
+        color: var(--ink-muted);
+        font-size: 0.9rem;
+      }
+      #file-info p {
+        margin: 0.15rem 0;
+        overflow-wrap: break-word;
+      }
+      #file-info .file-counts {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      /* ---- Data-quality panel ---- */
+
+      #quality-panel {
+        margin-bottom: 1.5rem;
+      }
+      #quality-panel.has-issues {
+        background: var(--amber-bg);
+        border: 1px solid var(--amber-border);
+        border-left: 4px solid var(--amber-strong);
+        border-radius: 10px;
+        padding: 0.2rem 1.25rem 0.9rem;
+      }
+      #quality-panel.has-issues > details > summary {
+        color: var(--amber-ink);
+        font-size: 0.95rem;
+        font-weight: 700;
+        padding: 0.7rem 0 0.4rem;
+      }
+      .quality-hint {
+        margin: 0 0 0.4rem;
+        color: var(--amber-hint);
+        font-size: 0.85rem;
+      }
+      #quality-panel ul {
+        margin: 0 0 0.3rem;
+        padding-left: 1.15rem;
+      }
+      #quality-panel li {
+        margin: 0.3rem 0;
+        font-size: 0.875rem;
+        line-height: 1.5;
+        overflow-wrap: break-word;
+      }
+      .quality-column,
+      .quality-duplicate,
+      .quality-row {
+        color: var(--amber-ink);
+      }
+      .quality-duplicate {
+        font-weight: 600;
+      }
+      #quality-panel.all-clear {
+        background: var(--green-bg);
+        border: 1px solid var(--green-border);
+        border-radius: 10px;
+        padding: 0.8rem 1.1rem;
+        color: var(--green-ink);
+        font-size: 0.9rem;
+      }
+      #quality-panel.all-clear p {
+        margin: 0;
+      }
+      #quality-panel .show-more {
+        border-color: var(--amber-border);
+        color: var(--amber-ink);
+      }
+      #quality-panel .show-more:hover {
+        background: rgba(217, 119, 6, 0.08);
+        border-color: var(--amber-strong);
+        color: var(--amber-ink);
+      }
+
+      /* ---- Manager sections ---- */
+
+      .manager-card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        margin-bottom: 1rem;
+        overflow: hidden;
+      }
+      .manager-summary {
+        padding: 0.8rem 1.1rem;
+        font-size: 1rem;
+        font-weight: 600;
+        gap: 0.75rem;
+        transition: background-color 0.15s ease;
+      }
+      .manager-summary:hover {
+        background: var(--wash);
+      }
+      .manager-card[open] > .manager-summary {
+        border-bottom: 1px solid var(--line);
+      }
+      .manager-label {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow-wrap: break-word;
+      }
+      .manager-summary .copy-button {
+        flex-shrink: 0;
+      }
+
+      /* ---- Collapsible summaries + chevron ---- */
+
+      summary {
+        cursor: pointer;
+        list-style: none;
+        display: flex;
+        align-items: center;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      summary::before {
+        content: "";
+        flex-shrink: 0;
+        width: 0;
+        height: 0;
+        border-top: 4px solid transparent;
+        border-bottom: 4px solid transparent;
+        border-left: 6px solid currentColor;
+        margin-right: 0.65rem;
+        transition: transform 0.15s ease;
+      }
+      details[open] > summary::before {
+        transform: rotate(90deg);
+      }
+
+      /* ---- Tables ---- */
+
+      .table-wrap {
+        overflow-x: auto;
+        margin: 0.5rem 0 0.25rem;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.875rem;
+      }
+      th,
+      td {
+        padding: 0.5rem 0.7rem;
+        text-align: left;
+        vertical-align: top;
+      }
+      thead th {
+        background: var(--wash);
+        border-bottom: 1px solid var(--line);
+        color: var(--ink-faint);
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        white-space: nowrap;
+      }
+      tbody td {
+        border-bottom: 1px solid var(--line-soft);
+        overflow-wrap: break-word;
+      }
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+      tbody tr:nth-child(even) {
+        background: var(--wash);
+      }
+      .num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      td.unknown {
+        color: var(--ink-faint);
+        font-style: italic;
+      }
+      tbody td:last-child {
+        color: var(--ink-muted);
+      }
+
+      /* ---- Buttons ---- */
+
+      button {
+        font: inherit;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--ink);
+        border: 1px solid transparent;
+        border-radius: 7px;
+        padding: 0.35rem 0.8rem;
+        cursor: pointer;
+        transition:
+          background-color 0.15s ease,
+          border-color 0.15s ease,
+          color 0.15s ease;
+      }
+      .copy-button {
+        min-width: 6.75rem;
+        text-align: center;
+        background: var(--accent);
+        border-color: var(--accent-strong);
+        color: #ffffff;
+      }
+      .copy-button:hover {
+        background: var(--accent-strong);
+      }
+      .copy-button:active {
+        transform: translateY(1px);
+      }
+      .show-more {
+        display: block;
+        margin: 0.6rem auto 1rem;
+        background: transparent;
+        border-color: var(--line);
+        color: var(--ink-muted);
+      }
+      .show-more:hover {
+        background: var(--wash);
+        border-color: #a8a29e;
+        color: var(--ink);
+      }
+
+      /* ---- Errors and empty states ---- */
+
       .error {
-        color: #b91c1c;
+        color: var(--danger);
+        background: var(--danger-bg);
+        border: 1px solid var(--danger-border);
+        border-radius: 10px;
+        padding: 0.65rem 0.95rem;
+        margin: 0 0 1.25rem;
+        font-size: 0.9rem;
+        overflow-wrap: anywhere;
+      }
+      .empty-note {
+        background: var(--green-bg);
+        border: 1px solid var(--green-border);
+        border-radius: 10px;
+        color: var(--green-ink);
+        font-weight: 500;
+        text-align: center;
+        padding: 1.1rem 1rem;
+        margin-bottom: 1rem;
+      }
+
+      @media (max-width: 560px) {
+        body {
+          margin-top: 1.5rem;
+        }
+        .page-header h1 {
+          font-size: 1.6rem;
+        }
+        #drop-zone {
+          padding: 1.25rem 1rem;
+        }
+        .manager-summary {
+          flex-wrap: wrap;
+        }
       }
     </style>
   </head>
   <body>
-    <h1>List Parser</h1>
-    <input type="file" id="file-input" accept=".csv,text/csv" />
-    <div id="drop-zone">Drag and drop your CSV here</div>
+    <header class="page-header">
+      <h1>Stuck Candidates</h1>
+      <p class="page-subtitle">
+        Drop in the weekly applicant export, scan the data-quality notes, then
+        email each manager their stuck candidates.
+      </p>
+    </header>
+    <div id="drop-zone">
+      <p class="drop-title">Drag and drop your CSV here</p>
+      <input type="file" id="file-input" accept=".csv,text/csv" />
+      <p class="drop-hint">Your file stays on this computer — nothing is uploaded.</p>
+    </div>
+    <div id="controls">
+      <label for="threshold">Aged-in-status threshold (days, blank = off)</label>
+      <input type="text" id="threshold" inputmode="numeric" placeholder="off" />
+    </div>
+    <div id="file-info"></div>
+    <div id="quality-panel"></div>
     <div id="output"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

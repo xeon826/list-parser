@@ -257,6 +257,25 @@ describe("placeholder junk values", () => {
     expect(duplicates).toEqual([]);
   });
 
+  it("placeholder job titles break duplicate matching like blank ones", () => {
+    const { duplicates } = run(
+      HEADER +
+        "\nA,real@x.com,N/A,M,Offer Sent,2026-11-12,85\nB,real@x.com,N/A,M,Offer Sent,2026-11-12,85",
+    );
+    expect(duplicates).toEqual([]);
+  });
+
+  it("real email and real job still duplicate normally alongside placeholder rows", () => {
+    const { duplicates } = run(
+      HEADER +
+        "\nA,real@x.com,N/A,M,Offer Sent,2026-11-12,85\nB,real@x.com,N/A,M,Offer Sent,2026-11-12,85" +
+        "\nC,real@x.com,Job,M,Offer Sent,2026-11-12,85\nD,real@x.com,Job,M,Offer Sent,2026-11-12,85",
+    );
+    expect(duplicates).toEqual([
+      { email: "real@x.com", jobTitle: "Job", lines: [4, 5] },
+    ]);
+  });
+
   it("placeholder emails do not hide real duplicates", () => {
     const { duplicates } = run(
       HEADER +

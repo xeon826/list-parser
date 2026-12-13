@@ -139,7 +139,8 @@ function findDuplicates(rows: NormalizedRow[]): {
     // Blank or placeholder email — identity not established, never a duplicate.
     if (email === "" || isPlaceholderValue(row.email)) continue;
     const job = row.jobTitle.trim().toLowerCase();
-    if (job === "") continue;
+    // Blank or placeholder job — same rule as the email side: no identity, no group.
+    if (job === "" || isPlaceholderValue(row.jobTitle)) continue;
     const key = `${email}\u0000${job}`;
     const group = groups.get(key);
     if (group) group.lines.push(row.line);

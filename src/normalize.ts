@@ -144,8 +144,9 @@ export function parseStatusDate(raw: string): DateParse {
     return { date: { year: y, month: mo, day: d }, issue: null };
   }
 
-  // Excel's month-first form: "Nov 12, 2026" — comma required, that is the form.
-  m = /^([A-Za-z]{3})\s+(\d{1,2}),\s*(\d{4})$/.exec(s);
+  // Excel's month-first form: "Nov 12, 2026" — comma optional now, but the
+  // day and year still need a separator (comma or space), no run-together dates.
+  m = /^([A-Za-z]{3})\s+(\d{1,2})(?:,\s*|\s+)(\d{4})$/.exec(s);
   if (m) {
     const mo = MONTHS[m[1].toLowerCase()];
     const d = +m[2];

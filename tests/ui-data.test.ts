@@ -52,6 +52,7 @@ describe("collectQualityEntries", () => {
       stuck.duplicates,
     );
     expect(entries.map((e) => e.text)).toEqual([
+      "hiring manager: blank or placeholder on 3 rows",
       'unknown column: "Extra"',
       "duplicate: a@x.com + Job on lines 2, 4",
       "line 2: blank status date",
@@ -59,9 +60,12 @@ describe("collectQualityEntries", () => {
     ]);
     expect(entries[0].kind).toBe("column");
     expect(entries[0].line).toBeNull();
-    expect(entries[1].kind).toBe("duplicate");
-    expect(entries[2].kind).toBe("row");
-    expect(entries[2].line).toBe(2);
+    expect(entries[1].kind).toBe("column");
+    expect(entries[2].kind).toBe("duplicate");
+    expect(entries[3].kind).toBe("row");
+    expect(entries[3].line).toBe(2);
+    expect(entries[4].kind).toBe("row");
+    expect(entries[4].line).toBe(4);
   });
 
   it("duplicate columns get their own entry", () => {
@@ -91,6 +95,34 @@ describe("collectQualityEntries", () => {
     );
     expect(entries).toHaveLength(1);
     expect(entries[0].text).toContain("unclosed quote");
+  });
+
+  it("summarizes blank and placeholder values per column, only when non-zero", () => {
+    const normalized = normalizeCsv(
+      parseCsv(
+        HEADER +
+          "\n,N/A,Job,M,Assessment Completed,2026-11-01,70" +
+          "\nN/A,real@x.com,Job,M,Offer Sent,2026-11-02,71" +
+          "\nReal,other@x.com,tbd,Unknown,,2026-11-03,72",
+      ),
+    );
+    const stuck = buildStuckReport(normalized.rows, TODAY, null);
+    const entries = collectQualityEntries(
+      normalized.report,
+      normalized.rows,
+      stuck.duplicates,
+    );
+    expect(entries.map((e) => e.text)).toEqual([
+      "candidate name: blank or placeholder on 2 rows",
+      "email: blank or placeholder on 1 row",
+      "job title: blank or placeholder on 1 row",
+      "hiring manager: blank or placeholder on 1 row",
+      "status: blank or placeholder on 1 row",
+    ]);
+    for (const entry of entries) {
+      expect(entry.kind).toBe("column");
+      expect(entry.line).toBeNull();
+    }
   });
 
   it("clean input yields no entries", () => {

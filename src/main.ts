@@ -98,15 +98,16 @@ function render(): void {
   const entries = collectQualityEntries(loaded.report, loaded.rows, report.duplicates);
 
   info.append(el("p", placeholderLine(loaded.fileName, loaded.charCount)));
-  info.append(
-    el(
-      "p",
-      `${loaded.rows.length} rows — ${report.stuckCount} stuck in ` +
-        `${report.sections.length} manager section${report.sections.length === 1 ? "" : "s"} — ` +
-        `${report.duplicates.length} duplicate group${report.duplicates.length === 1 ? "" : "s"}`,
-    ),
+  const counts = el(
+    "p",
+    `${loaded.rows.length} rows — ${report.stuckCount} stuck in ` +
+      `${report.sections.length} manager section${report.sections.length === 1 ? "" : "s"} — ` +
+      `${report.duplicates.length} duplicate group${report.duplicates.length === 1 ? "" : "s"}`,
   );
+  counts.className = "file-counts";
+  info.append(counts);
 
+  quality.className = entries.length > 0 ? "has-issues" : "all-clear";
   if (entries.length > 0) {
     quality.append(buildQualityPanel(entries));
   } else {
@@ -114,7 +115,9 @@ function render(): void {
   }
 
   if (report.sections.length === 0) {
-    output.append(el("p", "Nothing is stuck — nobody needs an email."));
+    const emptyNote = el("p", "Nothing is stuck — nobody needs an email.");
+    emptyNote.className = "empty-note";
+    output.append(emptyNote);
   }
   report.sections.forEach((section, index) => {
     output.append(buildSection(section, index));
@@ -123,10 +126,15 @@ function render(): void {
 
 function buildQualityPanel(entries: QualityEntry[]): HTMLDetailsElement {
   const details = document.createElement("details");
+  details.className = "quality-card";
   details.open = true;
   const summary = document.createElement("summary");
   summary.textContent = `Data quality — ${entries.length} flagged item${entries.length === 1 ? "" : "s"}`;
   details.append(summary);
+
+  const hint = el("p", "Check these before you email anyone.");
+  hint.className = "quality-hint";
+  details.append(hint);
 
   const visible = Math.min(entries.length, ROW_CAP);
   const list = document.createElement("ul");
@@ -138,6 +146,7 @@ function buildQualityPanel(entries: QualityEntry[]): HTMLDetailsElement {
   if (entries.length > visible) {
     let shownCount = visible;
     const more = el("button", `Show more (${entries.length - visible} hidden)`);
+    more.className = "show-more";
     more.addEventListener("click", () => {
       shownCount = Math.min(entries.length, shownCount + ROW_CAP);
       for (const entry of entries.slice(list.children.length, shownCount)) {
@@ -160,13 +169,18 @@ function qualityItem(entry: QualityEntry): HTMLLIElement {
 
 function buildSection(section: ManagerSection, index: number): HTMLDetailsElement {
   const details = document.createElement("details");
+  details.className = "manager-card";
   details.addEventListener("toggle", () => openState.set(index, details.open));
   details.open = openState.get(index) ?? false;
 
   const summary = document.createElement("summary");
+  summary.className = "manager-summary";
   const label = section.hiringManager === "" ? "(no hiring manager)" : section.hiringManager;
-  summary.append(el("span", `${label} — ${section.rows.length} stuck`));
+  const labelSpan = el("span", `${label} — ${section.rows.length} stuck`);
+  labelSpan.className = "manager-label";
+  summary.append(labelSpan);
   const copyButton = el("button", "Copy email");
+  copyButton.className = "copy-button";
   copyButton.addEventListener("click", (e) => {
     e.preventDefault(); // don't toggle the section
     copyEmail(copyButton, section.email);
@@ -177,10 +191,14 @@ function buildSection(section: ManagerSection, index: number): HTMLDetailsElemen
   const total = section.rows.length;
   const visible = Math.min(total, shown.get(index) ?? ROW_CAP);
   const table = buildTable(section.rows.slice(0, visible));
-  details.append(table);
+  const tableWrap = document.createElement("div");
+  tableWrap.className = "table-wrap";
+  tableWrap.append(table);
+  details.append(tableWrap);
 
   if (total > visible) {
     const more = el("button", `Show more (${total - visible} hidden)`);
+    more.className = "show-more";
     more.addEventListener("click", () => {
       const next = Math.min(total, visible + ROW_CAP);
       shown.set(index, next);
@@ -197,18 +215,26 @@ function buildSection(section: ManagerSection, index: number): HTMLDetailsElemen
 function buildTable(rows: StuckRow[]): HTMLTableElement {
   const table = document.createElement("table");
   const headRow = table.createTHead().insertRow();
-  for (const heading of ["Line", "Candidate", "Job", "Status", "Why", "Stuck", "Next", "Dup"]) {
-    headRow.append(el("th", heading));
-  }
+  // Columns 0 (Line) and 5 (Stuck) are numeric — right-aligned via .num.
+  const headings = ["Line", "Candidate", "Job", "Status", "Why", "Stuck", "Next", "Dup"];
+  headings.forEach((heading, i) => {
+    const th = el("th", heading);
+    if (i === 0 || i === 5) th.className = "num";
+    headRow.append(th);
+  });
   const body = table.createTBody();
   for (const row of rows) {
     const tr = body.insertRow();
-    cell(tr, String(row.line));
+    cell(tr, String(row.line), "num");
     cell(tr, row.candidateName === "" ? "(no name on file)" : row.candidateName);
     cell(tr, row.jobTitle === "" ? "(no job title)" : row.jobTitle);
     cell(tr, row.status ?? "(blank)");
     cell(tr, row.reasons.join("; "));
-    cell(tr, row.daysStuck === null ? "unknown" : String(row.daysStuck));
+    cell(
+      tr,
+      row.daysStuck === null ? "unknown" : String(row.daysStuck),
+      row.daysStuck === null ? "num unknown" : "num",
+    );
     cell(tr, row.actions.join("; "));
     cell(tr, duplicateText(row));
   }
@@ -222,8 +248,10 @@ function duplicateText(row: StuckRow): string {
   return `also line${plural} ${list}`;
 }
 
-function cell(tr: HTMLTableRowElement, text: string): void {
-  tr.insertCell().textContent = text;
+function cell(tr: HTMLTableRowElement, text: string, className?: string): void {
+  const td = tr.insertCell();
+  td.textContent = text;
+  if (className) td.className = className;
 }
 
 function copyEmail(button: HTMLButtonElement, text: string): void {

@@ -1,5 +1,15 @@
+import { isPlaceholderValue } from "./normalize";
 import type { NormalizationReport, NormalizedRow } from "./normalize";
 import type { DuplicateGroup } from "./stuck";
+
+type TextField = "candidateName" | "email" | "jobTitle" | "hiringManager";
+
+const TEXT_FIELDS: Array<{ field: TextField; label: string }> = [
+  { field: "candidateName", label: "candidate name" },
+  { field: "email", label: "email" },
+  { field: "jobTitle", label: "job title" },
+  { field: "hiringManager", label: "hiring manager" },
+];
 
 export interface QualityEntry {
   kind: "column" | "duplicate" | "row";
@@ -31,6 +41,32 @@ export function collectQualityEntries(
   duplicates: DuplicateGroup[],
 ): QualityEntry[] {
   const entries: QualityEntry[] = [];
+
+  // Column completeness first — the most basic data health, read before anything else.
+  for (const { field, label } of TEXT_FIELDS) {
+    const count = rows.filter((row) => {
+      const value = row[field];
+      return value.trim() === "" || isPlaceholderValue(value);
+    }).length;
+    if (count > 0) {
+      entries.push({
+        kind: "column",
+        line: null,
+        text: `${label}: blank or placeholder on ${count} row${count === 1 ? "" : "s"}`,
+      });
+    }
+  }
+  const statusCount = rows.filter(
+    (row) => row.status === null || isPlaceholderValue(row.status),
+  ).length;
+  if (statusCount > 0) {
+    entries.push({
+      kind: "column",
+      line: null,
+      text: `status: blank or placeholder on ${statusCount} row${statusCount === 1 ? "" : "s"}`,
+    });
+  }
+
   for (const col of report.unknownColumns) {
     entries.push({ kind: "column", line: null, text: `unknown column: "${col}"` });
   }

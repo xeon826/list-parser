@@ -220,10 +220,15 @@ describe("parseStatusDate", () => {
     });
   });
 
-  it("month-first without the comma stays unreadable — the comma is the Excel form", () => {
-    const r = parseStatusDate("Nov 12 2026");
-    expect(r.date).toBeNull();
-    expect(r.issue).toContain("unreadable status date");
+  it("month-first works without the comma too — an unparseable date is a false stuck flag", () => {
+    expect(parseStatusDate("Nov 12 2026")).toEqual({
+      date: { year: 2026, month: 11, day: 12 },
+      issue: null,
+    });
+  });
+
+  it("month-first still needs day and year separated — no run-together dates", () => {
+    expect(parseStatusDate("Nov 122026").date).toBeNull();
   });
 
   it("month-first form validates the calendar and rejects garbage months", () => {
