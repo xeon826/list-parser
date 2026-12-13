@@ -1,0 +1,5 @@
+Written before any code, so here's what I mean by stuck and what done looks like.
+
+Stuck means one of four things. They finished the assessment and nobody called, or they got invited to interview and it never got booked. The status date is missing or unreadable, so I can't tell when anything last happened, and that counts even if the status says Rejected or Offer Sent. Or the status field itself is blank. I'm leaving room for a fifth rule, sitting in one status too long, but that has to be a number the office manager types in. A week is my guess. Hers beats mine.
+
+Done is one HTML file she can double-click. Drag the CSV on, get a section per hiring manager, copy the email, paste, done. It has to survive her real export: blank dates, missing managers, dates in three formats, the same person in two jobs, 10,000 rows on a bad week. Weird data gets reported and never quietly fixed. I flag duplicates and leave both rows in, because deciding which one is real is her call. And nothing ships without tests behind every rule and every messy case up there.
