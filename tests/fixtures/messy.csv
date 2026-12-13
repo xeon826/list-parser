@@ -1,0 +1,15 @@
+﻿Candidate Name,Email,Job Title,Hiring Manager,Status,Status Date,Assessment Score
+Kai Lopez,kai.lopez@example.com,Office Assistant,Dana Wu,Interview Scheduled,2026-11-10,
+Lena Lee,lena.lee@example.com,"Technician, HVAC",Mike Torres,Interview Requested,,64
+Hana Lee,hana.lee@example.com,HVAC Technician,Mike Torres,Send Assessment,12 Nov 2026,
+Pia Lee,pia.lee@example.com,Customer Service Rep,Dana Wu,Interview Requested,,91,"spoke 11/12,
+callback Monday; said ""any time after 3pm, please"""
+Rosa Lopez,rosa.lopez@example.com,Plumber,Mike Torres,Interview Scheduled,2026-11-17,85
+Rosa Lopez,rosa.lopez@example.com,Plumber,Mike Torres,New candidate,2026-11-28,Tara Reyes,tara.reyes@example.com,HVAC Technician,Mike Torres,New candidate,30 Nov 2026,85
+Tara Reyes,tara.reyes@example.com,HVAC Technician,Mike Torres,Offer Sent,24 Nov 2026,85
+
+Rosa Smith,rosa.smith@example.com,Electrician,,Offer Sent,29 Nov 2026,91
+Eli Kim,eli.kim@example.com,Electrician,,Offer Sent,,91
+Ben Kim,ben.kim@example.com,Electrician,,New candidate,11/15/2026,85
+Hana Lee,hana.lee@example.com,HVAC Technician,Mike Torres,Send Assessment,12 Nov 2026,
+"Lopez Jr, Kai",kai.lopez@example.com,Plumber,Mike Torres,Assessment Completed,2026-11-20,77
