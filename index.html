@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>List Parser</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 720px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      #drop-zone {
+        border: 2px dashed #888;
+        border-radius: 8px;
+        padding: 3rem;
+        text-align: center;
+        color: #555;
+        margin: 1.5rem 0;
+      }
+      #drop-zone.active {
+        border-color: #2b6cb0;
+        background: #ebf4ff;
+        color: #2b6cb0;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>List Parser</h1>
+    <input type="file" id="file-input" accept=".csv,text/csv" />
+    <div id="drop-zone">Drag and drop your CSV here</div>
+    <div id="output"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

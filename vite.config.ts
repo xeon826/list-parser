@@ -9,7 +9,7 @@ export default defineConfig({
     cssCodeSplit: false,
     assetsInlineLimit: 100000000,
     rollupOptions: {
-      input: "click-me.html",
+      input: "index.html",
     },
   },
   test: {

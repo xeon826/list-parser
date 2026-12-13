@@ -24,12 +24,12 @@
         color: #2b6cb0;
       }
     </style>
+    <script type="module" crossorigin>(function(){const n=document.createElement("link").relList;if(n&&n.supports&&n.supports("modulepreload"))return;for(const e of document.querySelectorAll('link[rel="modulepreload"]'))o(e);new MutationObserver(e=>{for(const r of e)if(r.type==="childList")for(const c of r.addedNodes)c.tagName==="LINK"&&c.rel==="modulepreload"&&o(c)}).observe(document,{childList:!0,subtree:!0});function i(e){const r={};return e.integrity&&(r.integrity=e.integrity),e.referrerPolicy&&(r.referrerPolicy=e.referrerPolicy),e.crossOrigin==="use-credentials"?r.credentials="include":e.crossOrigin==="anonymous"?r.credentials="omit":r.credentials="same-origin",r}function o(e){if(e.ep)return;e.ep=!0;const r=i(e);fetch(e.href,r)}})();function a(t,n){return`received ${t} — ${n} chars`}const d=document.getElementById("file-input"),s=document.getElementById("drop-zone"),u=document.getElementById("output");async function l(t){const n=await t.text(),i=a(t.name,n.length),o=document.createElement("p");o.textContent=i,u.appendChild(o)}d.addEventListener("change",()=>{var n;const t=(n=d.files)==null?void 0:n[0];t&&l(t)});s.addEventListener("dragover",t=>{t.preventDefault(),s.classList.add("active")});s.addEventListener("dragleave",()=>{s.classList.remove("active")});s.addEventListener("drop",t=>{var i,o;t.preventDefault(),s.classList.remove("active");const n=(o=(i=t.dataTransfer)==null?void 0:i.files)==null?void 0:o[0];n&&l(n)});</script>
   </head>
   <body>
     <h1>List Parser</h1>
     <input type="file" id="file-input" accept=".csv,text/csv" />
     <div id="drop-zone">Drag and drop your CSV here</div>
     <div id="output"></div>
-    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
