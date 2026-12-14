@@ -29,9 +29,10 @@ network connection. That is deliberate:
    and keeps going.
 5. Open a manager's section. Every stuck candidate shows why they are stuck,
    how many days, and the suggested next action.
-6. Optional: type a number of days in the threshold box to also flag anyone
-   who has sat in one status longer than that. Blank (or anything that is
-   not a number of 1 or more) switches the rule off. Rejected and Offer Sent
+6. The threshold box starts at **7** — the customer's "more than a week" — so
+   anyone sitting in one status longer than a week is flagged out of the box,
+   with no interaction needed. Change the number to be stricter or looser;
+   clear the box to switch the aging rule off. Rejected and Offer Sent
    candidates are never flagged for age — nobody chases a closed outcome.
 7. Click **Copy email** on each manager's section and paste the draft into
    your email.
@@ -68,7 +69,7 @@ built file.)
 npm run test
 ```
 
-152 tests across 10 files, including a performance gate on a 10,000-row
+155 tests across 10 files, including a performance gate on a 10,000-row
 file. What they cover, the browser checks against the built artifact, and
 screenshots: [docs/verification.md](docs/verification.md).
 

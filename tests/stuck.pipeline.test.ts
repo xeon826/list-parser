@@ -13,7 +13,7 @@ const sampleRows = normalizeCsv(
 ).rows;
 
 const baseline = buildStuckReport(sampleRows, TODAY, null);
-const aged = buildStuckReport(sampleRows, TODAY, 7);
+const atDefaultThreshold = buildStuckReport(sampleRows, TODAY, 7); // 7 is the shipped UI default
 const gentle = buildStuckReport(sampleRows, TODAY, 30);
 
 describe("sample-data.csv stuck report (threshold off)", () => {
@@ -99,20 +99,42 @@ describe("threshold behavior on the real sample", () => {
   });
 
   it("threshold 7 sticks 36 of 47 — exactly-7-day rows and every Rejected/Offer Sent row sit out", () => {
-    expect(aged.stuckCount).toBe(36);
+    expect(atDefaultThreshold.stuckCount).toBe(36);
     for (const line of [24, 28]) {
-      const row = aged.allRows.find((r) => r.line === line)!;
+      const row = atDefaultThreshold.allRows.find((r) => r.line === line)!;
       expect(row.stuck).toBe(false);
       expect(row.daysStuck).toBe(7);
     }
     for (const line of [8, 11, 25, 29, 31, 33, 36, 37, 38]) {
-      const row = aged.allRows.find((r) => r.line === line)!;
+      const row = atDefaultThreshold.allRows.find((r) => r.line === line)!;
       expect(row.stuck).toBe(false);
     }
   });
 
   it("the aging reason carries the row's real day count", () => {
-    const kai = aged.allRows.find((r) => r.line === 2)!;
+    const kai = atDefaultThreshold.allRows.find((r) => r.line === 2)!;
     expect(kai.reasons).toContain("in this status for 27 days — over the 7-day limit");
+  });
+});
+
+describe("the shipped default threshold (7) — Fletcher's gap", () => {
+  it("puts Kai Lopez and Sam Santos in Dana Wu's section with zero interaction", () => {
+    const dana = atDefaultThreshold.sections[0];
+    expect(dana.hiringManager).toBe("Dana Wu");
+    const names = dana.rows.map((r) => r.candidateName);
+    expect(names).toContain("Kai Lopez");
+    expect(names).toContain("Sam Santos");
+    expect(names[0]).toBe("Kai Lopez"); // line 2 sorts first in line order
+  });
+
+  it("both are caught by the aging rule with their real day counts", () => {
+    const kai = atDefaultThreshold.allRows.find((r) => r.candidateName === "Kai Lopez" && r.line === 2)!;
+    const sam = atDefaultThreshold.allRows.find((r) => r.candidateName === "Sam Santos")!;
+    expect(kai.status).toBe("Interview Scheduled");
+    expect(kai.daysStuck).toBe(27);
+    expect(kai.reasons).toContain("in this status for 27 days — over the 7-day limit");
+    expect(sam.status).toBe("Interview Scheduled");
+    expect(sam.daysStuck).toBe(23);
+    expect(sam.reasons).toContain("in this status for 23 days — over the 7-day limit");
   });
 });

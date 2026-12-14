@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseCsv } from "../src/csv";
 import { normalizeCsv } from "../src/normalize";
@@ -32,6 +33,14 @@ describe("parseThresholdInput", () => {
     expect(parseThresholdInput("007")).toBe(7);
     expect(parseThresholdInput("7.9")).toBe(7);
     expect(parseThresholdInput("1")).toBe(1);
+  });
+});
+
+describe("shipped threshold default", () => {
+  it("the threshold box defaults to 7 so the aging rule is on out of the box", () => {
+    const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+    const input = /<input[^>]*id="threshold"[^>]*>/.exec(html)![0];
+    expect(input).toContain('value="7"');
   });
 });
 
